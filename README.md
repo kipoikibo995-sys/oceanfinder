@@ -35,6 +35,13 @@ The finished report is saved in `Documents/OceanFinder/<Niche>/` (`Niche report.
 - Claude Code with a paid Claude plan (Pro or Max).
 - Node.js 20+ and **Google Chrome** (or Edge). The scout uses your own Chrome with its own OceanFinder profile.
 
+## Install (customers)
+1. Download the zip and unzip it.
+2. Double-click **`START (Windows).bat`** (Mac: right-click **`START (Mac).command`** › Open).
+   The first run installs a private Node.js, Git (Windows), Claude Code (official installer) and the engine, copies the app to
+   `~/.oceanfinder/app`, makes a Desktop shortcut (Windows) and opens Claude Code in `Documents/OceanFinder` with `/oceanfinder` ready.
+Vietnamese steps: `HUONG DAN CAI DAT.txt`.
+
 ## Install (developers)
 ```
 /plugin marketplace add <path to this folder>
