@@ -18,6 +18,17 @@ a review audit and profit numbers. Find blue-ocean (low-competition) book niches
 
 The finished report is saved in `Documents/OceanFinder/<Niche>/` (`Niche report.html`, `Books.csv`, `Keywords.csv`, …).
 
+## Skills (Claude uses them by itself when you ask)
+| Skill | Ask for example |
+|---|---|
+| `niche-research` | "Is *coloring book for seniors* a good KDP niche?" |
+| `bsr-sales-estimate` | "How many copies does a book at BSR 35,000 sell?" |
+| `kdp-profit-calculator` | "Royalty for a 150-page paperback at $8.99?" |
+| `kdp-keyword-research` | "Keywords for a dog training logbook" |
+| `trademark-check` | "Is the title *Swiftie Journal* safe?" |
+| `title-ideas` | "10 subtitles for a gratitude journal for teens" |
+| `review-audit` | "What do readers hate about password logbooks?" |
+
 ## Requirements
 - Claude Code with a paid Claude plan (Pro or Max).
 - Node.js 20+ and **Google Chrome** (or Edge). The scout uses your own Chrome with its own OceanFinder profile.
