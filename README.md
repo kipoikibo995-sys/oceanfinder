@@ -10,6 +10,7 @@ a review audit and profit numbers. Find blue-ocean (low-competition) book niches
 | Director (`/oceanfinder`) | asks the brief, runs the team, sums up | `project.json` |
 | Market Scout | reads Amazon search pages and each book's page (price, format, reviews, BSR, date, pages, publisher) | `books.json`, `books.csv` |
 | Keyword Researcher | real Amazon autocomplete long-tails (alphabet soup + modifiers), 7 KDP keyword boxes | `keywords.json/csv`, `backend-keywords.md` |
+| Trend Scout | opens tabs on Google Trends, Etsy, Pinterest, YouTube, TikTok, Reddit… in your browser, reads them and compares demand | `platforms/`, `platforms.md` |
 | Data Analyst | sales and revenue estimates per book, niche score 0–100, verdict, profit scenarios | `analysis.json/csv`, `profit.json`, `verdict.md` |
 | Review Auditor | what readers love, hate and wish existed | `reviews.json`, `review-audit.md` |
 | Title Strategist | 10 original title and subtitle ideas, description hook, gaps | `ideas.md` |
@@ -27,6 +28,7 @@ The finished report is saved in `Documents/OceanFinder/<Niche>/` (`Niche report.
 | `kdp-keyword-research` | "Keywords for a dog training logbook" |
 | `trademark-check` | "Is the title *Swiftie Journal* safe?" |
 | `title-ideas` | "10 subtitles for a gratitude journal for teens" |
+| `multi-platform-research` | "Research *cottagecore coloring book* on every platform" / "open the tabs" |
 | `review-audit` | "What do readers hate about password logbooks?" |
 
 ## Requirements
@@ -48,6 +50,8 @@ node engine/keywords.js --seed "coloring book for adults" --market us
 node engine/analyze.js <project>       # estimates + niche score
 node engine/profit.js --format paperback --pages 120 --price 9.99 --bsr 50000
 node engine/estimate.js 25000 us       # BSR -> sales/day
+node engine/research.js <project>      # tabs on many platforms + page texts
+node engine/research.js --topic "bullet journal" --open-only
 node engine/report.js <project>        # report.html
 ```
 `<project>` is a folder with `project.json`: `{"keyword": "...", "market": "us", "pages": 2, "format": "books"}`.

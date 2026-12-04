@@ -81,6 +81,7 @@ ${section('Verdict', 'verdict.md')}
 <section><h2>Books on the page</h2><div class="tools"><input id="q" placeholder="Filter titles…"><label><input type="checkbox" id="noads"> hide ads</label><button onclick="csv('books')">Export CSV</button></div>
 <div class="scroll"><table id="books"><thead><tr><th>#</th><th>Title</th><th>Format</th><th>Price</th><th>BSR</th><th>Sales/mo</th><th>Revenue/mo</th><th>Reviews</th><th>★</th><th>Published</th><th>Pages</th></tr></thead><tbody>${rows}</tbody></table></div></section>
 ${kw ? `<section><h2>Keywords (Amazon suggestions)</h2><div class="tools"><button onclick="csv('kw')">Export CSV</button></div><div class="scroll"><table id="kw"><thead><tr><th>Keyword</th><th>Demand</th><th>Words</th></tr></thead><tbody>${kwRows}</tbody></table></div></section>` : ''}
+${section('Across platforms', 'platforms.md')}${(() => { const pl = readJ(path.join(project, 'platforms.json')); return pl ? `<section><h2>Open the platforms</h2><div class="tools">${pl.platforms.map(x => `<a href="${esc(x.url)}" target="_blank"><button>${esc(x.name)}</button></a>`).join('')}</div></section>` : ''; })()}
 ${section('Title, subtitle & keyword ideas', 'ideas.md')}
 ${section('Trademark & copyright check', 'trademark.md')}
 ${section('Review audit', 'review-audit.md')}

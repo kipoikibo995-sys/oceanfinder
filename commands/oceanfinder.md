@@ -18,18 +18,20 @@ Answer in the customer's language (they write in Vietnamese → reply in Vietnam
   1. **Marketplace** — `Amazon.com (US) (Recommended)`, `Amazon.co.uk (UK)`, `Amazon.de (DE)`, `Other` (ids: us, uk, de, fr, it, es, ca, au, jp, nl).
   2. **Format** — `Print books (Recommended)` (paperback/hardcover, low/no-content too) / `Kindle eBooks`.
   3. **Depth** — `Standard: 2 pages, ~40 books (Recommended)` / `Quick: 1 page` / `Deep: 4 pages`.
-  4. **Extras** — multiSelect: `Title ideas`, `Trademark check`, `Review audit` (all three pre-recommended; say they cost a little more usage).
+  4. **Extras** — multiSelect: `Other platforms` (opens tabs on Google Trends, Etsy, Pinterest, YouTube, TikTok, Reddit… and compares demand), `Title ideas`, `Trademark check`, `Review audit` (all pre-recommended; say they cost a little more usage).
+- If the customer only wants to look around ("mở tab", "just open the platforms"), run `node "APP/engine/research.js" --topic "<keyword>" --open-only` and stop there.
 
 ## 3. Create the project
 - `node "APP/bin/studio.js"` → `<studio>`. Project folder: `<studio>/.projects/<slug-of-keyword>-<market>/` → `<project>`.
 - Write `<project>/project.json`:
-  `{"title": "<Keyword in Title Case> (<MARKET>)", "keyword": "...", "market": "us", "format": "books" | "kindle", "pages": 1|2|4, "language": "<customer's language>", "extras": ["ideas","trademark","reviews"], "filters": {}}`
+  `{"title": "<Keyword in Title Case> (<MARKET>)", "keyword": "...", "market": "us", "format": "books" | "kindle", "pages": 1|2|4, "language": "<customer's language>", "extras": ["platforms","ideas","trademark","reviews"], "platforms": ["amazon","trends","google","etsy","pinterest","youtube","tiktok","reddit"], "filters": {}}`
   (`filters` optional: `maxBsr`, `minPrice`, `format` paperback|hardcover|ebook, `indieOnly` — only if the customer asked.)
 
 ## 4. Run the team (each teammate does ONE job). Launch a stage's teammates **in parallel** in one message; wait for the stage.
 **Stage A — data** (parallel)
 - `oceanfinder:market-scout` — prompt: `node "APP/engine/scan.js" "<project>"`
 - `oceanfinder:keyword-researcher` — prompt: project folder + `APP=<APP>`
+- `oceanfinder:trend-scout` (if "platforms") — prompt: project folder + `APP=<APP>` (+ `EXTENSION` if you have Claude in Chrome tools). Tell the customer: "Tabs are opening in your browser so you can look too."
 
 `ROBOT CHECK` from the scout: tell the customer how to fix it (run once with `OCEANFINDER_HEADLESS=0`, solve the captcha in the window), and stop.
 
@@ -47,7 +49,7 @@ After the analyst: tell the customer the score and verdict in 2 lines. If the sc
 - `oceanfinder:report-writer` — prompt: project folder + `APP=<APP>`
 
 ## 5. Wrap up
-In ≤ 8 lines: the score and verdict, 2 proof books (from verdict.md), the best 3 keywords, any High trademark risk, where the report is saved (the export folder). Offer next steps: try a long-tail keyword, compare niches (`COMPARE: a | b | c`), or redo one part.
+In ≤ 8 lines: the score and verdict, the cross-platform verdict (platforms.md), 2 proof books (from verdict.md), the best 3 keywords, any High trademark risk, where the report is saved (the export folder). Offer next steps: try a long-tail keyword, compare niches (`COMPARE: a | b | c`), or redo one part.
 
 ## Changes later
 - "Change the filters / marketplace": update project.json and rerun only what depends on it (filters → data-analyst, title-strategist, report-writer; marketplace → everything).
