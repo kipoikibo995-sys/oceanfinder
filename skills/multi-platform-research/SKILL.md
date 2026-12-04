@@ -1,14 +1,28 @@
 ---
 name: multi-platform-research
-description: Research a book topic across many platforms at once — opens tabs on Amazon, Google Trends, Google, Etsy, Pinterest, YouTube, TikTok, Reddit, Goodreads, Barnes & Noble, eBay, Quora — and summarizes demand, seasonality and what people ask. Use when the user wants to research/validate a topic or trend beyond Amazon, or says "open tabs", "check other platforms", "is this trending".
+description: Research a book topic across 40+ platforms at once — other book stores (Barnes & Noble, Kobo, Apple Books, Google Play, Bookshop.org, Waterstones, Audible…), trend tools (Google Trends, Pinterest, Exploding Topics, TikTok, AnswerThePublic, YouTube), low-content marketplaces (Etsy, Creative Fabrica, TpT, Gumroad, Design Bundles, Twinkl…) and fiction communities (Goodreads, StoryGraph, BookBub, Romance.io, Wattpad, Royal Road…). Opens the tabs for the user and summarizes demand. Use when the user wants to research, validate or discover a niche beyond Amazon, asks "open tabs", "check other platforms", "is this trending", or wants niche ideas from Etsy.
 ---
 # Multi-platform research
 
-`node "${CLAUDE_PLUGIN_ROOT}/engine/research.js" --list` shows the platforms.
+`node "${CLAUDE_PLUGIN_ROOT}/engine/research.js" --list` shows every platform by group and the presets.
 
-- **Just open the tabs** for the user to look: `research.js --topic "<topic>" [--platforms etsy,pinterest,trends] --open-only`
-- **Open + read + summarize**: make a project (see the niche-research skill: `<studio>/.projects/<slug>-<market>/project.json` with `keyword`, `market`, optional `"platforms": [...]`), then `research.js "<project>"` (timeout 600000). Page texts land in `<project>/platforms/<id>.txt`; read them and summarize as the Trend Scout does (`agents/trend-scout.md`): per-platform signal table with real evidence, season, what people ask, angles, verdict.
-- Default platforms: amazon, trends, google, etsy, pinterest, youtube, tiktok, reddit. Add goodreads/bn for fiction, ebay/quora on request.
+## Pick platforms by book type (preset)
+| Book type | Preset | Main platforms |
+|---|---|---|
+| Coloring, planner, journal, puzzle, craft | `@lowcontent` | Etsy, Creative Fabrica, Design Bundles, Pinterest, Pinterest Trends, Creative Market |
+| Kids learning, workbook | `@kids` | TpT, Twinkl, Education.com, Etsy, B&N |
+| Non-fiction, how-to, self-help | `@nonfiction` | Google Trends, AnswerThePublic, YouTube, Reddit, Quora, Udemy, Gumroad, Exploding Topics |
+| Fiction | `@fiction` | Goodreads, Listopia, StoryGraph, BookBub, Kobo, Wattpad, TikTok |
+| Romance | `@romance` | Romance.io, StoryGraph, BookBub, Kobo, TikTok |
+| Fantasy, LitRPG, cultivation | `@fantasy` | Royal Road, Webnovel, Novel Updates, Fantastic Fiction, Audible |
+| Other book stores | `@stores` | B&N, Kobo, Apple, Google Play, Bookshop, Waterstones, BAM, AbeBooks, Audible, Everand |
+Mix presets and ids: `--platforms @lowcontent,tpt,reddit`. `@all` = every platform (slow).
 
-Pages that need sign-in (TikTok, sometimes Pinterest/Reddit): the user's own tabs show them. If the Claude in Chrome extension tools are available, you can read those tabs in the user's Chrome (new tabs only; never sign in, post or like).
-Never invent counts you did not see.
+## Commands
+- **Just open the tabs**: `research.js --topic "<topic>" --platforms @lowcontent --open-only`
+- **Open + read + summarize**: make a project (`<studio>/.projects/<slug>-<market>/project.json` with `keyword`, `market`, `bookType` or `platforms`), then `research.js "<project>"` (timeout 600000). Page texts land in `<project>/platforms/<id>.txt`; summarize as `agents/trend-scout.md` says (signal table with real evidence, season, what people ask, niches to validate, verdict).
+
+## Find it off Amazon, prove it on Amazon
+Low-content demand often shows on Etsy/Creative Fabrica before Amazon fills up. Pull specific sub-niches from product titles there (e.g. "cozy witch coloring book", "large print coloring for seniors", "dementia activity book", "ADHD cleaning planner", "Bible word search for seniors"), then check each on Amazon with the niche-research skill (or `/oceanfinder COMPARE: a | b | c`).
+
+Notes: "tab only" platforms (AnswerThePublic, Pinterest Trends, TikTok Creative Center) need the user's sign-in or have no search link: they're opened for the user to look at. Apple Books and Exploding Topics are searched through Google. Never invent counts you did not see.

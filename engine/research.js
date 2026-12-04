@@ -14,22 +14,77 @@ const { readJ, writeJ, say, jitter, launch, blocked, market } = require('./commo
 const S = m => say('research', m);
 const q = encodeURIComponent;
 
-// id -> name, what it tells a KDP publisher, search URL
+// id -> group, name, what it tells a KDP publisher, search URL.
+// via: 'google' = the site has no public search page, so we search the site through Google.
+// openOnly: needs the customer's sign-in or has no search link: opened as a tab for them, not read by the hidden browser.
+const G = (site, k) => `https://www.google.com/search?q=${q(`site:${site} ${k}`)}`;
+const tag = k => k.toLowerCase().replace(/[^a-z0-9]+/g, '');
 const PLATFORMS = {
-  amazon:     { name: 'Amazon Books', why: 'what sells now (BSR, reviews)', url: (k, m) => `https://${market(m).domain}/s?k=${q(k)}&i=stripbooks` },
-  trends:     { name: 'Google Trends', why: 'demand over 5 years, seasonality, rising queries', url: (k, m) => `https://trends.google.com/trends/explore?date=today%205-y&geo=${m === 'us' ? 'US' : m.toUpperCase().replace('UK', 'GB')}&q=${q(k)}` },
-  google:     { name: 'Google Search', why: 'related searches, shopping, People also ask', url: k => `https://www.google.com/search?q=${q(k)}` },
-  etsy:       { name: 'Etsy', why: 'printables/journals demand, bestseller badges, prices', url: k => `https://www.etsy.com/search?q=${q(k)}` },
-  pinterest:  { name: 'Pinterest', why: 'visual trends, styles, cover/interior inspiration', url: k => `https://www.pinterest.com/search/pins/?q=${q(k)}` },
-  youtube:    { name: 'YouTube', why: 'interest and views, flip-throughs, how-to demand', url: k => `https://www.youtube.com/results?search_query=${q(k)}` },
-  tiktok:     { name: 'TikTok', why: 'BookTok / viral trends, hashtag views', url: k => `https://www.tiktok.com/search?q=${q(k)}` },
-  reddit:     { name: 'Reddit', why: 'real reader questions and pain points', url: k => `https://www.reddit.com/search/?q=${q(k)}` },
-  goodreads:  { name: 'Goodreads', why: 'readers, ratings and lists (fiction & non-fiction)', url: k => `https://www.goodreads.com/search?q=${q(k)}` },
-  bn:         { name: 'Barnes & Noble', why: 'competition outside Amazon', url: k => `https://www.barnesandnoble.com/s/${q(k)}` },
-  ebay:       { name: 'eBay', why: 'used/collectible demand, sold prices', url: k => `https://www.ebay.com/sch/i.html?_nkw=${q(k)}` },
-  quora:      { name: 'Quora', why: 'questions people ask on the topic', url: k => `https://www.quora.com/search?q=${q(k)}` },
+  // ── KDP itself
+  amazon:          { group: 'core', name: 'Amazon Books', why: 'what sells now (BSR, reviews)', url: (k, m) => `https://${market(m).domain}/s?k=${q(k)}&i=stripbooks` },
+  google:          { group: 'core', name: 'Google Search', why: 'related searches, shopping, People also ask', url: k => `https://www.google.com/search?q=${q(k)}` },
+  // ── 1. book stores outside Amazon
+  bn:              { group: 'stores', name: 'Barnes & Noble', why: 'bestsellers, print, kids & activity books', url: k => `https://www.barnesandnoble.com/s/${q(k)}` },
+  kobo:            { group: 'stores', name: 'Kobo', why: 'ebooks: fiction, romance, mystery', url: k => `https://www.kobo.com/us/en/search?query=${q(k)}` },
+  applebooks:      { group: 'stores', name: 'Apple Books', why: 'ebook bestsellers, genre trends', url: k => G('books.apple.com', k), via: 'google' },
+  googleplay:      { group: 'stores', name: 'Google Play Books', why: 'ebooks, fiction & non-fiction', url: k => `https://play.google.com/store/search?q=${q(k)}&c=books` },
+  bookshop:        { group: 'stores', name: 'Bookshop.org', why: 'traditional book trends', url: k => `https://bookshop.org/search?keywords=${q(k)}` },
+  waterstones:     { group: 'stores', name: 'Waterstones', why: 'UK book market', url: k => `https://www.waterstones.com/books/search/term/${q(k)}` },
+  bam:             { group: 'stores', name: 'Books-A-Million', why: 'US book market', url: k => `https://www.booksamillion.com/search?query=${q(k)}` },
+  abebooks:        { group: 'stores', name: 'AbeBooks', why: 'used, rare & special niches', url: k => `https://www.abebooks.com/servlet/SearchResults?kn=${q(k)}` },
+  audible:         { group: 'stores', name: 'Audible', why: 'audiobook demand, fiction & non-fiction', url: k => `https://www.audible.com/search?keywords=${q(k)}` },
+  everand:         { group: 'stores', name: 'Everand', why: 'ebooks, audiobooks, reader interests', url: k => `https://www.everand.com/search?query=${q(k)}` },
+  // ── 2. niche & trend discovery
+  trends:          { group: 'trends', name: 'Google Trends', why: '5-year trend, seasonality, countries, rising queries', url: (k, m) => `https://trends.google.com/trends/explore?date=today%205-y&geo=${m === 'uk' ? 'GB' : m.toUpperCase()}&q=${q(k)}` },
+  pinterest:       { group: 'trends', name: 'Pinterest', why: 'coloring, planners, journals, crafts, kids & seasonal', url: k => `https://www.pinterest.com/search/pins/?q=${q(k)}` },
+  pinteresttrends: { group: 'trends', name: 'Pinterest Trends', why: 'search volume trend on Pinterest', url: () => 'https://trends.pinterest.com/', openOnly: true },
+  explodingtopics: { group: 'trends', name: 'Exploding Topics', why: 'emerging topics, hobbies, growing markets', url: k => G('explodingtopics.com', k), via: 'google' },
+  tiktok:          { group: 'trends', name: 'TikTok', why: 'BookTok, viral topics, views', url: k => `https://www.tiktok.com/search?q=${q(k)}` },
+  tiktokcc:        { group: 'trends', name: 'TikTok Creative Center', why: 'trending hashtags & content', url: () => 'https://ads.tiktok.com/business/creativecenter/inspiration/popular/hashtag/pc/en', openOnly: true },
+  answerthepublic: { group: 'trends', name: 'AnswerThePublic', why: 'questions people search: non-fiction ideas', url: () => 'https://answerthepublic.com/', openOnly: true },
+  youtube:         { group: 'trends', name: 'YouTube', why: 'views on how-to, hobby, education topics', url: k => `https://www.youtube.com/results?search_query=${q(k)}` },
+  quora:           { group: 'trends', name: 'Quora', why: 'questions people ask', url: k => `https://www.quora.com/search?q=${q(k)}` },
+  // ── 3. low- & medium-content marketplaces
+  etsy:            { group: 'lowcontent', name: 'Etsy', why: 'coloring, planners, journals, printables, puzzles', url: k => `https://www.etsy.com/search?q=${q(k)}` },
+  creativefabrica: { group: 'lowcontent', name: 'Creative Fabrica', why: 'coloring, craft, activity, patterns', url: k => `https://www.creativefabrica.com/search/?query=${q(k)}` },
+  tpt:             { group: 'lowcontent', name: 'Teachers Pay Teachers', why: 'worksheets, workbooks, kids education', url: k => `https://www.teacherspayteachers.com/browse?search=${q(k)}` },
+  gumroad:         { group: 'lowcontent', name: 'Gumroad', why: 'ebooks, guides, workbooks, self-help', url: k => `https://gumroad.com/discover?query=${q(k)}` },
+  creativemarket:  { group: 'lowcontent', name: 'Creative Market', why: 'journal & planner design', url: k => `https://creativemarket.com/search?q=${q(k)}` },
+  designbundles:   { group: 'lowcontent', name: 'Design Bundles', why: 'craft, coloring, seasonal activities', url: k => `https://designbundles.net/search?search=${q(k)}` },
+  twinkl:          { group: 'lowcontent', name: 'Twinkl', why: 'education, worksheets, kids books', url: k => `https://www.twinkl.com/search?q=${q(k)}` },
+  educationcom:    { group: 'lowcontent', name: 'Education.com', why: 'workbooks, learning activities', url: k => `https://www.education.com/resources/?q=${q(k)}` },
+  udemy:           { group: 'lowcontent', name: 'Udemy', why: 'learning topics that can become books', url: k => `https://www.udemy.com/courses/search/?q=${q(k)}` },
+  // ── 4. fiction & novels
+  goodreads:       { group: 'fiction', name: 'Goodreads', why: 'reviews, ratings, genres', url: k => `https://www.goodreads.com/search?q=${q(k)}` },
+  listopia:        { group: 'fiction', name: 'Goodreads Listopia', why: 'reader-made lists of a niche', url: k => `https://www.goodreads.com/search?q=${q(k)}&search_type=lists` },
+  storygraph:      { group: 'fiction', name: 'The StoryGraph', why: 'mood, pacing, reader taste', url: k => `https://app.thestorygraph.com/browse?search_term=${q(k)}` },
+  bookbub:         { group: 'fiction', name: 'BookBub', why: 'popular books, subgenres', url: k => `https://www.bookbub.com/search?search=${q(k)}` },
+  romanceio:       { group: 'fiction', name: 'Romance.io', why: 'romance tropes, micro-niches', url: k => `https://www.romance.io/search?q=${q(k)}` },
+  fantasticfiction:{ group: 'fiction', name: 'Fantastic Fiction', why: 'series, authors, genres', url: k => `https://www.fantasticfiction.com/search/?searchfor=book&keywords=${q(k)}` },
+  wattpad:         { group: 'fiction', name: 'Wattpad', why: 'story trends, tropes, reads', url: k => `https://www.wattpad.com/search/${q(k)}` },
+  royalroad:       { group: 'fiction', name: 'Royal Road', why: 'fantasy, LitRPG, progression', url: k => `https://www.royalroad.com/fictions/search?title=${q(k)}` },
+  webnovel:        { group: 'fiction', name: 'Webnovel', why: 'fantasy, system, cultivation, romance', url: k => `https://www.webnovel.com/search?keywords=${q(k)}` },
+  reddit:          { group: 'fiction', name: 'Reddit', why: 'unmet reader needs, questions', url: k => `https://www.reddit.com/search/?q=${q(k)}` },
+  librarything:    { group: 'fiction', name: 'LibraryThing', why: 'book tags, collections, niches', url: k => `https://www.librarything.com/tag/${q(k)}` },
+  libby:           { group: 'fiction', name: 'Libby / OverDrive', why: 'library borrowing demand', url: k => `https://www.overdrive.com/search?q=${q(k)}` },
+  novelupdates:    { group: 'fiction', name: 'Novel Updates', why: 'Asian fantasy, romance, micro-tropes', url: k => `https://www.novelupdates.com/?s=${q(k)}&post_type=seriesplus` },
 };
-const DEFAULT = ['amazon', 'trends', 'google', 'etsy', 'pinterest', 'youtube', 'tiktok', 'reddit'];
+// presets: "@name" in --platforms or project.json "platforms"; bookType in project.json picks one by default
+const PRESETS = {
+  default:    ['amazon', 'trends', 'google', 'etsy', 'pinterest', 'youtube', 'tiktok', 'reddit'],
+  lowcontent: ['amazon', 'trends', 'etsy', 'creativefabrica', 'designbundles', 'pinterest', 'pinteresttrends', 'creativemarket', 'tiktok'],
+  kids:       ['amazon', 'trends', 'etsy', 'tpt', 'twinkl', 'educationcom', 'pinterest', 'bn', 'youtube'],
+  nonfiction: ['amazon', 'trends', 'google', 'answerthepublic', 'youtube', 'reddit', 'quora', 'udemy', 'gumroad', 'explodingtopics'],
+  fiction:    ['amazon', 'goodreads', 'listopia', 'storygraph', 'bookbub', 'tiktok', 'reddit', 'kobo', 'wattpad'],
+  romance:    ['amazon', 'romanceio', 'goodreads', 'storygraph', 'bookbub', 'tiktok', 'kobo', 'wattpad', 'reddit'],
+  fantasy:    ['amazon', 'royalroad', 'webnovel', 'novelupdates', 'goodreads', 'reddit', 'fantasticfiction', 'storygraph', 'audible'],
+  stores:     Object.keys(PLATFORMS).filter(id => PLATFORMS[id].group === 'stores'),
+  trendsall:  Object.keys(PLATFORMS).filter(id => PLATFORMS[id].group === 'trends'),
+  lowall:     Object.keys(PLATFORMS).filter(id => PLATFORMS[id].group === 'lowcontent'),
+  fictionall: Object.keys(PLATFORMS).filter(id => PLATFORMS[id].group === 'fiction'),
+  all:        Object.keys(PLATFORMS),
+};
+const expand = list => [...new Set(list.flatMap(x => x.startsWith('@') ? (PRESETS[x.slice(1)] || (() => { throw new Error('unknown preset ' + x + ' (' + Object.keys(PRESETS).map(p => '@' + p).join(' ') + ')'); })()) : [x]))];
 
 // open the URLs as tabs in the customer's default browser
 function openTabs(urls) {
@@ -38,6 +93,8 @@ function openTabs(urls) {
     try { spawn(c[0], c[1], { detached: true, stdio: 'ignore', windowsHide: true }).on('error', () => {}).unref(); } catch {}
   }
 }
+
+module.exports = { PLATFORMS, PRESETS, expand };
 
 async function readPages(list, dir) {
   fs.mkdirSync(dir, { recursive: true });
@@ -67,21 +124,26 @@ async function readPages(list, dir) {
 
 async function main() {
   const a = process.argv.slice(2), get = k => { const i = a.indexOf('--' + k); return i >= 0 ? a[i + 1] : null; };
-  if (a.includes('--list')) { for (const [id, p] of Object.entries(PLATFORMS)) console.log(`${id.padEnd(10)} ${p.name.padEnd(15)} ${p.why}`); return; }
+  if (a.includes('--list')) {
+    let g0; for (const [id, p] of Object.entries(PLATFORMS)) { if (p.group !== g0) console.log(`\n[${g0 = p.group}]`); console.log(`  ${id.padEnd(16)} ${p.name.padEnd(24)} ${p.why}${p.openOnly ? '  (tab only)' : ''}${p.via ? '  (via Google)' : ''}`); }
+    console.log('\npresets: ' + Object.entries(PRESETS).map(([k, v]) => `@${k} (${v.length})`).join('  ')); return;
+  }
   const project = a[0] && !a[0].startsWith('--') ? a[0] : null;
   const p = project ? readJ(path.join(project, 'project.json'), {}) : {};
   const topic = get('topic') || p.keyword, mkt = (get('market') || p.market || 'us').toLowerCase();
   if (!topic) throw new Error('usage: node research.js "<project>" | --topic "<words>"  [--platforms a,b] [--no-open] [--open-only]');
-  const ids = (get('platforms') ? get('platforms').split(',') : p.platforms || DEFAULT).map(s => s.trim().toLowerCase()).filter(Boolean);
+  const ids = expand((get('platforms') ? get('platforms').split(',') : p.platforms || ['@' + (PRESETS[p.bookType] ? p.bookType : 'default')]).map(s => s.trim().toLowerCase()).filter(Boolean));
   const bad = ids.filter(id => !PLATFORMS[id]); if (bad.length) throw new Error('unknown platform(s): ' + bad.join(', ') + ' (see --list)');
   const list = ids.map(id => ({ id, ...PLATFORMS[id], url: PLATFORMS[id].url(topic, mkt) }));
 
   if (!a.includes('--no-open')) { openTabs(list.map(x => x.url)); S(`opened ${list.length} tabs in your browser: ${list.map(x => x.name).join(', ')}`); }
   if (a.includes('--open-only') || !project) { S('DONE'); return; }
 
-  const pages = await readPages(list, path.join(project, 'platforms'));
+  if (list.length > 15) S(`${list.length} platforms: this takes a few minutes`);
+  const pages = [...await readPages(list.filter(x => !x.openOnly), path.join(project, 'platforms')),
+    ...list.filter(x => x.openOnly).map(x => ({ id: x.id, name: x.name, why: x.why, url: x.url, ok: false, note: 'tab only (sign-in / no search link): look at it in your browser' }))];
   writeJ(path.join(project, 'platforms.json'), { topic, market: mkt, at: new Date().toISOString(), platforms: pages });
   S(`DONE ${pages.filter(x => x.ok).length}/${pages.length} platforms read -> platforms/`);
 }
 
-main().catch(e => { S('ERROR ' + e.message); process.exitCode = 1; });
+if (require.main === module) main().catch(e => { S('ERROR ' + e.message); process.exitCode = 1; });

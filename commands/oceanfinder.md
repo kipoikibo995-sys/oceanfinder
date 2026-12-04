@@ -13,18 +13,20 @@ Answer in the customer's language (they write in Vietnamese → reply in Vietnam
 
 ## 2. Brief
 - Keyword: use `$ARGUMENTS` if given; otherwise ask for the niche keyword (a few words, like a reader would type on Amazon).
+- If the message is `DISCOVER: <broad topic>` (or the customer wants ideas, not one keyword — "tìm niche về coloring"): make a project for the topic, run only `oceanfinder:trend-scout` (low-content topics → `"platforms": ["@lowcontent"]`, fiction → `@fiction`/`@romance`/`@fantasy`, education → `@kids`, else `@nonfiction`), then show `candidates.json` as a short list and offer to validate the best 3 on Amazon with COMPARE. This is the "find it on Etsy, prove it on Amazon" flow.
 - If the message is `COMPARE: kw1 | kw2 | kw3`: run steps 3–4 Stage A only for each keyword (one project each), then show a small table (keyword, score, verdict, median BSR, median reviews) and recommend one.
 - Ask with ONE AskUserQuestion call (each question has exactly one option ending in `(Recommended)`, listed first):
   1. **Marketplace** — `Amazon.com (US) (Recommended)`, `Amazon.co.uk (UK)`, `Amazon.de (DE)`, `Other` (ids: us, uk, de, fr, it, es, ca, au, jp, nl).
   2. **Format** — `Print books (Recommended)` (paperback/hardcover, low/no-content too) / `Kindle eBooks`.
   3. **Depth** — `Standard: 2 pages, ~40 books (Recommended)` / `Quick: 1 page` / `Deep: 4 pages`.
-  4. **Extras** — multiSelect: `Other platforms` (opens tabs on Google Trends, Etsy, Pinterest, YouTube, TikTok, Reddit… and compares demand), `Title ideas`, `Trademark check`, `Review audit` (all pre-recommended; say they cost a little more usage).
+  4. **Extras** — multiSelect: `Other platforms` (opens tabs on the platforms that fit this kind of book — other book stores, Google Trends, Pinterest, Etsy, Creative Fabrica, Goodreads, Romance.io… — and compares demand), `Title ideas`, `Trademark check`, `Review audit` (all pre-recommended; say they cost a little more usage).
 - If the customer only wants to look around ("mở tab", "just open the platforms"), run `node "APP/engine/research.js" --topic "<keyword>" --open-only` and stop there.
 
 ## 3. Create the project
 - `node "APP/bin/studio.js"` → `<studio>`. Project folder: `<studio>/.projects/<slug-of-keyword>-<market>/` → `<project>`.
 - Write `<project>/project.json`:
-  `{"title": "<Keyword in Title Case> (<MARKET>)", "keyword": "...", "market": "us", "format": "books" | "kindle", "pages": 1|2|4, "language": "<customer's language>", "extras": ["platforms","ideas","trademark","reviews"], "platforms": ["amazon","trends","google","etsy","pinterest","youtube","tiktok","reddit"], "filters": {}}`
+  `{"title": "<Keyword in Title Case> (<MARKET>)", "keyword": "...", "market": "us", "format": "books" | "kindle", "pages": 1|2|4, "language": "<customer's language>", "extras": ["platforms","ideas","trademark","reviews"], "filters": {}, "bookType": "lowcontent" | "kids" | "nonfiction" | "fiction" | "romance" | "fantasy"}`
+  Guess `bookType` from the keyword yourself (coloring/planner/journal/puzzle → lowcontent; workbook/worksheet/kids learning → kids; novel/trope words → fiction, romance or fantasy; else nonfiction). It picks the platforms (presets in `engine/research.js --list`); set `"platforms"` only if the customer named platforms.
   (`filters` optional: `maxBsr`, `minPrice`, `format` paperback|hardcover|ebook, `indieOnly` — only if the customer asked.)
 
 ## 4. Run the team (each teammate does ONE job). Launch a stage's teammates **in parallel** in one message; wait for the stage.
