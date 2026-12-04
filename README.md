@@ -1,0 +1,63 @@
+# OceanFinder (v0.1.0)
+
+Your AI KDP research agency. Type a niche keyword and a team of AI agents scans Amazon, estimates sales from BSR,
+scores the competition and hands you a one-page niche report, with keywords, title ideas, a trademark check,
+a review audit and profit numbers. Find blue-ocean (low-competition) book niches before you write a word.
+
+## The team
+| Agent | Job | Files |
+|---|---|---|
+| Director (`/oceanfinder`) | asks the brief, runs the team, sums up | `project.json` |
+| Market Scout | reads Amazon search pages and each book's page (price, format, reviews, BSR, date, pages, publisher) | `books.json`, `books.csv` |
+| Keyword Researcher | real Amazon autocomplete long-tails (alphabet soup + modifiers), 7 KDP keyword boxes | `keywords.json/csv`, `backend-keywords.md` |
+| Data Analyst | sales and revenue estimates per book, niche score 0–100, verdict, profit scenarios | `analysis.json/csv`, `profit.json`, `verdict.md` |
+| Review Auditor | what readers love, hate and wish existed | `reviews.json`, `review-audit.md` |
+| Title Strategist | 10 original title and subtitle ideas, description hook, gaps | `ideas.md` |
+| Trademark Checker | first-pass trademark and copyright risk screen | `trademark.md` |
+| Report Writer | sortable HTML dashboard with CSV export, copied to your folder | `report.html` |
+
+The finished report is saved in `Documents/OceanFinder/<Niche>/` (`Niche report.html`, `Books.csv`, `Keywords.csv`, …).
+
+## Requirements
+- Claude Code with a paid Claude plan (Pro or Max).
+- Node.js 20+ and **Google Chrome** (or Edge). The scout uses your own Chrome with its own OceanFinder profile.
+
+## Install (developers)
+```
+/plugin marketplace add <path to this folder>
+/plugin install oceanfinder@oceanfinder
+```
+Restart Claude Code, then run `/oceanfinder gratitude journal for teens` (shown as `/oceanfinder:oceanfinder`).
+`/oceanfinder:last-report` reopens the last report. Compare niches: `/oceanfinder COMPARE: kw1 | kw2 | kw3`.
+
+## Engine (works without Claude too)
+```
+node engine/scan.js <project>          # Amazon search + book pages -> books.json
+node engine/keywords.js --seed "coloring book for adults" --market us
+node engine/analyze.js <project>       # estimates + niche score
+node engine/profit.js --format paperback --pages 120 --price 9.99 --bsr 50000
+node engine/estimate.js 25000 us       # BSR -> sales/day
+node engine/report.js <project>        # report.html
+```
+`<project>` is a folder with `project.json`: `{"keyword": "...", "market": "us", "pages": 2, "format": "books"}`.
+Settings: `OCEANFINDER_HEADLESS=0` shows the Chrome window (solve a robot check once), `OCEANFINDER_CHROME=<path>`,
+`OCEANFINDER_STUDIO=<folder>`.
+
+## Niche score
+- 35% demand: share of the top 20 organic books under BSR 100k.
+- 30% weak competition: median review count.
+- 25% opening: sellers under 100k with fewer than 100 reviews, new sellers (less than 12 months old), indie share.
+- 10% ad pressure: share of sponsored results.
+
+65 or more is a blue ocean, 45–64 is worth a look, under 45 is a red ocean.
+
+## Notes
+- Sales, revenue and royalties are **estimates** from a BSR curve, not Amazon data. KDP print costs and royalty rates are
+  approximate (50% royalty under $9.99, 60% from $9.99): confirm in KDP's calculator.
+- The trademark check is a first screen, not legal advice.
+- Scanning reads public Amazon pages at a human pace. Automated access may be limited by Amazon's terms: use it moderately and at your own risk.
+- OceanFinder is an independent tool, not affiliated with Amazon. Amazon and KDP are trademarks of Amazon.com, Inc.
+
+## Roadmap
+BSR and price history (Time under BSR, Season check) need a history source (Keepa API or OceanFinder's own tracker),
+a live pixel office like StoryStream, Hunting Books shortlist across many keywords, cover mock-up studio, installers and licensing.

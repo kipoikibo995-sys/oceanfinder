@@ -1,0 +1,8 @@
+{
+  "name": "oceanfinder",
+  "owner": { "name": "OceanFinder" },
+  "plugins": [
+    { "name": "oceanfinder", "source": "./", "description": "AI KDP niche research agency: Amazon scan -> sales & BSR estimates -> keywords, titles, trademark check, profit -> niche report." }
+  ],
+  "description": "OceanFinder: find blue-ocean (low-competition) KDP book niches with a team of AI agents."
+}

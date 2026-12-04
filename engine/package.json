@@ -1,0 +1,8 @@
+{
+  "name": "oceanfinder-engine",
+  "version": "0.1.0",
+  "description": "Data engine for OceanFinder",
+  "license": "MIT",
+  "private": true,
+  "dependencies": { "playwright-core": "^1.63.0" }
+}
